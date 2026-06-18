@@ -207,55 +207,56 @@ function App()
 
   <main class="app-shell">
     <section class="panel setup-panel">
-      <header class="topbar">
-        <div>
+      <header class="hero-row">
+        <div class="brand-block">
           <h1>Client-side TanStack AI demo</h1>
-          <p>Client-only Solid + Civet request through OpenRouter.</p>
-        </div>
-        <a href="https://openrouter.ai/keys" rel="noreferrer" target="_blank">Keys</a>
-      </header>
 
-      <div class="key-grid">
-        <label>
-          <span>OpenRouter API key</span>
+          <nav class="tabs" aria-label="Generation mode">
+            <button
+              type="button"
+              class={`tab-button ${activeTab() == "text" ? "is-active" : ""}`}
+              aria-pressed={activeTab() == "text"}
+              onClick={() => setActiveTab "text"}
+            >
+              Text
+            </button>
+            <button
+              type="button"
+              class={`tab-button ${activeTab() == "image" ? "is-active" : ""}`}
+              aria-pressed={activeTab() == "image"}
+              onClick={() => setActiveTab "image"}
+            >
+              Image
+            </button>
+          </nav>
+        </div>
+
+        <div class="key-panel">
+          <div class="key-panel-header">
+            <span>OpenRouter API key</span>
+            <a href="https://openrouter.ai/keys" rel="noreferrer" target="_blank">Key info</a>
+          </div>
+
           <input
             type="password"
             value=apiKey()
             autocomplete="off"
             placeholder="sk-or-..."
+            aria-label="OpenRouter API key"
             onInput={(event) => setApiKey event.currentTarget.value}
           />
-        </label>
 
-        <label class="checkbox-row">
-          <input
-            type="checkbox"
-            checked=rememberKey()
-            onChange={(event) => setRememberKey event.currentTarget.checked}
-          />
-          <span>Remember this key in localStorage on this browser</span>
-        </label>
-      </div>
+          <label class="checkbox-row compact-checkbox">
+            <input
+              type="checkbox"
+              checked=rememberKey()
+              onChange={(event) => setRememberKey event.currentTarget.checked}
+            />
+            <span>Remember key in localStorage</span>
+          </label>
+        </div>
+      </header>
     </section>
-
-    <nav class="tabs" aria-label="Generation mode">
-      <button
-        type="button"
-        class={`tab-button ${activeTab() == "text" ? "is-active" : ""}`}
-        aria-pressed={activeTab() == "text"}
-        onClick={() => setActiveTab "text"}
-      >
-        Text
-      </button>
-      <button
-        type="button"
-        class={`tab-button ${activeTab() == "image" ? "is-active" : ""}`}
-        aria-pressed={activeTab() == "image"}
-        onClick={() => setActiveTab "image"}
-      >
-        Image
-      </button>
-    </nav>
 
     <section class="workspace">
       <section class="panel control-panel">
@@ -264,7 +265,7 @@ function App()
             <header class="section-header">
               <div>
                 <h2>Text request</h2>
-                <p>Stream a chat completion from OpenRouter through TanStack AI.</p>
+                <p>Stream a chat response from OpenRouter through TanStack AI.</p>
               </div>
             </header>
 
@@ -281,7 +282,7 @@ function App()
               <label>
                 <span>Prompt</span>
                 <textarea
-                  rows=8
+                  rows=6
                   value=prompt()
                   onInput={(event) => setPrompt event.currentTarget.value}
                 />
@@ -313,7 +314,7 @@ function App()
               <label>
                 <span>Image prompt</span>
                 <textarea
-                  rows=8
+                  rows=6
                   value=imagePrompt()
                   onInput={(event) => setImagePrompt event.currentTarget.value}
                 />

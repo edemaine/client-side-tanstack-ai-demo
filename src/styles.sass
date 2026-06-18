@@ -17,43 +17,54 @@ textarea
 
 .app-shell
   width: min(1120px, calc(100vw - 32px))
-  margin: 32px auto
+  margin: 20px auto
   display: grid
-  gap: 16px
+  gap: 12px
 
 .panel
   background: #ffffff
   border: 1px solid #d7dde4
   border-radius: 8px
-  padding: 20px
+  padding: 16px
   box-shadow: 0 10px 24px rgba(28, 37, 44, 0.08)
 
-.topbar
-  display: flex
-  align-items: flex-start
-  justify-content: space-between
+.hero-row
+  display: grid
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.68fr)
   gap: 16px
-  margin-bottom: 20px
+  align-items: start
 
   h1
     margin: 0
-    font-size: 1.45rem
+    font-size: 1.35rem
     line-height: 1.2
 
   p
-    margin: 6px 0 0
+    margin: 4px 0 0
     color: #5e6874
+
+.brand-block
+  min-width: 0
+
+.key-panel
+  display: grid
+  gap: 8px
+
+.key-panel-header
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 12px
+
+  span
+    color: #46525f
+    font-size: 0.9rem
+    font-weight: 700
 
   a
     color: #146c72
     font-weight: 700
     text-decoration: none
-
-.key-grid
-  display: grid
-  grid-template-columns: minmax(0, 1fr) max-content
-  align-items: end
-  gap: 16px
 
 .tabs
   display: flex
@@ -63,12 +74,13 @@ textarea
   border: 1px solid #cfd7df
   border-radius: 8px
   background: #edf2f3
+  margin-top: 12px
 
 .tab-button
-  min-width: 96px
+  min-width: 88px
   border: 0
   border-radius: 6px
-  padding: 9px 14px
+  padding: 8px 12px
   color: #46525f
   background: transparent
   font-weight: 800
@@ -81,21 +93,21 @@ textarea
 .workspace
   display: grid
   grid-template-columns: minmax(320px, 0.78fr) minmax(0, 1fr)
-  gap: 20px
+  gap: 16px
 
 .control-panel,
 .output-panel
   display: grid
-  gap: 16px
+  gap: 12px
   align-content: start
 
 .query-form
   display: grid
-  gap: 16px
+  gap: 12px
 
 label
   display: grid
-  gap: 7px
+  gap: 6px
 
   > span
     color: #46525f
@@ -112,7 +124,7 @@ textarea
   width: 100%
   border: 1px solid #b8c2cc
   border-radius: 6px
-  padding: 10px 12px
+  padding: 9px 11px
   color: #16212b
   background: #ffffff
 
@@ -126,17 +138,23 @@ textarea
 .checkbox-row
   grid-template-columns: 18px 1fr
   align-items: center
-  gap: 10px
+  gap: 8px
+
+  span
+    line-height: 1.25
 
   input
     width: 18px
     height: 18px
 
+.compact-checkbox
+  width: fit-content
+
 button
   width: fit-content
   border: 0
   border-radius: 6px
-  padding: 10px 16px
+  padding: 9px 14px
   color: #ffffff
   background: #146c72
   font-weight: 800
@@ -149,10 +167,10 @@ button
 .section-header
   h2
     margin: 0
-    font-size: 1.25rem
+    font-size: 1.12rem
 
   p
-    margin: 6px 0 0
+    margin: 4px 0 0
     color: #5e6874
 
 .status-line
@@ -160,18 +178,18 @@ button
   align-items: center
   justify-content: space-between
   gap: 16px
-  padding-bottom: 14px
+  padding-bottom: 10px
   border-bottom: 1px solid #d7dde4
 
   strong
     text-align: right
 
 .output-block h2
-  margin: 0 0 8px
+  margin: 0 0 6px
   font-size: 1rem
 
 pre
-  min-height: 112px
+  min-height: 96px
   max-height: 360px
   overflow: auto
   margin: 0
@@ -179,7 +197,7 @@ pre
   word-break: break-word
   border: 1px solid #d7dde4
   border-radius: 6px
-  padding: 12px
+  padding: 10px
   background: #f7fafb
   color: #1d252c
 
@@ -208,15 +226,9 @@ pre
     width: min(100vw - 20px, 680px)
     margin: 10px auto
 
-  .key-grid,
+  .hero-row,
   .workspace
     grid-template-columns: 1fr
-
-  .panel
-    padding: 16px
-
-  .topbar
-    flex-direction: column
 
   .tabs
     width: 100%
