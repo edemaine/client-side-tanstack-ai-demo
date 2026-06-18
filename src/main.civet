@@ -1,101 +1,103 @@
 "civet solid"
 
-import { createSignal } from "solid-js"
-import { render } from "solid-js/web"
-import { chat, generateImage } from "@tanstack/ai"
-import { createOpenRouterImage, createOpenRouterText } from "@tanstack/ai-openrouter"
-import "./styles.sass"
+import { createSignal } from solid-js
+import { render } from solid-js/web
+import { chat, generateImage } from @tanstack/ai
+import { createOpenRouterImage, createOpenRouterText } from @tanstack/ai-openrouter
+import ./styles.sass
 
-const defaultPrompt = "Reply in one short sentence: what makes client-side AI demos useful?"
-const defaultModel = "moonshotai/kimi-k2.6"
-const defaultImagePrompt = "A clean editorial illustration of a laptop running a colorful client-side AI demo interface."
-const defaultImageModel = "google/gemini-2.5-flash-image"
-const appTitle = "Client-side TanStack AI demo"
+defaultPrompt := "Reply in one short sentence: what makes client-side AI demos useful?"
+defaultModel := "moonshotai/kimi-k2.6"
+defaultImagePrompt := "A clean editorial illustration of a laptop running a colorful client-side AI demo interface."
+defaultImageModel := "google/gemini-2.5-flash-image"
+appTitle := "Client-side TanStack AI demo"
 
 function errorToText(error: unknown): string
   if error instanceof Error
-    return `${error.name}: ${error.message}${error.stack ? `\n\n${error.stack}` : ""}`
-  try
-    return JSON.stringify(error, null, 2)
-  catch
-    return String(error)
+    `${error.name}: ${error.message}${error.stack ? `\n\n${error.stack}` : ""}`
+  else
+    try
+      JSON.stringify error, null, 2
+    catch
+      String error
 
-function formatUsd(value: unknown): string | undefined
-  if typeof value == "number" && Number.isFinite(value)
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: value < 0.01 ? 6 : 2,
-      maximumFractionDigits: value < 0.01 ? 6 : 4,
-    }).format(value)
-  return undefined
+function formatUsd(value: unknown): string?
+  return unless value <? "number" and Number.isFinite value
+
+  new Intl.NumberFormat "en-US",
+    style: "currency"
+    currency: "USD"
+    minimumFractionDigits: value < 0.01 ? 6 : 2
+    maximumFractionDigits: value < 0.01 ? 6 : 4
+  .format value
 
 function formatUsage(usage: any): string
-  if !usage
-    return "No usage reported."
+  return "No usage reported." unless usage?
 
-  const lines: string[] = []
-  const cost = formatUsd usage.cost
-  if cost
+  lines := [] as string[]
+  cost := formatUsd usage.cost
+  if cost?
     lines.push `Cost: ${cost}`
 
-  if usage.costDetails
-    const detailLines = Object.entries(usage.costDetails)
-      .filter(([, value]) => typeof value == "number" && Number.isFinite(value))
+  if usage.costDetails?
+    detailLines := Object.entries(usage.costDetails)
+      .filter(([, value]) => value <? "number" and Number.isFinite value)
       .map(([key, value]) => `${key}: ${formatUsd(value)}`)
-    if detailLines.length
-      lines.push `Cost details: ${detailLines.join(", ")}`
+    if detailLines#
+      lines.push `Cost details: ${detailLines.join ", "}`
 
-  if typeof usage.promptTokens == "number"
+  if usage.promptTokens <? "number"
     lines.push `Prompt tokens: ${usage.promptTokens}`
-  if typeof usage.completionTokens == "number"
+  if usage.completionTokens <? "number"
     lines.push `Completion tokens: ${usage.completionTokens}`
-  if typeof usage.totalTokens == "number"
+  if usage.totalTokens <? "number"
     lines.push `Total tokens: ${usage.totalTokens}`
 
-  if !cost && !usage.costDetails
+  if not cost? and not usage.costDetails?
     lines.unshift "Cost not reported by this adapter response."
 
-  return lines.length ? lines.join("\n") : JSON.stringify(usage, null, 2)
+  if lines#
+    lines.join "\n"
+  else
+    JSON.stringify usage, null, 2
 
 function App()
-  const [apiKey, setApiKey] = createSignal localStorage.getItem("openrouter_api_key") ?? ""
-  const [rememberKey, setRememberKey] = createSignal Boolean(localStorage.getItem("openrouter_api_key"))
-  const [activeTab, setActiveTab] = createSignal "text"
-  const [model, setModel] = createSignal defaultModel
-  const [prompt, setPrompt] = createSignal defaultPrompt
-  const [response, setResponse] = createSignal ""
-  const [error, setError] = createSignal ""
-  const [rawEvents, setRawEvents] = createSignal [] as string[]
-  const [usage, setUsage] = createSignal ""
-  const [status, setStatus] = createSignal "Idle"
-  const [isRunning, setIsRunning] = createSignal false
-  const [imageModel, setImageModel] = createSignal defaultImageModel
-  const [imagePrompt, setImagePrompt] = createSignal defaultImagePrompt
-  const [imageStatus, setImageStatus] = createSignal "Idle"
-  const [imageUrl, setImageUrl] = createSignal ""
-  const [imageError, setImageError] = createSignal ""
-  const [imageRaw, setImageRaw] = createSignal ""
-  const [imageUsage, setImageUsage] = createSignal ""
-  const [isGeneratingImage, setIsGeneratingImage] = createSignal false
+  [apiKey, setApiKey] := createSignal localStorage.getItem("openrouter_api_key") ?? ""
+  [rememberKey, setRememberKey] := createSignal Boolean localStorage.getItem "openrouter_api_key"
+  [activeTab, setActiveTab] := createSignal "text"
+  [model, setModel] := createSignal defaultModel
+  [prompt, setPrompt] := createSignal defaultPrompt
+  [response, setResponse] := createSignal ""
+  [error, setError] := createSignal ""
+  [rawEvents, setRawEvents] := createSignal [] as string[]
+  [usage, setUsage] := createSignal ""
+  [status, setStatus] := createSignal "Idle"
+  [isRunning, setIsRunning] := createSignal false
+  [imageModel, setImageModel] := createSignal defaultImageModel
+  [imagePrompt, setImagePrompt] := createSignal defaultImagePrompt
+  [imageStatus, setImageStatus] := createSignal "Idle"
+  [imageUrl, setImageUrl] := createSignal ""
+  [imageError, setImageError] := createSignal ""
+  [imageRaw, setImageRaw] := createSignal ""
+  [imageUsage, setImageUsage] := createSignal ""
+  [isGeneratingImage, setIsGeneratingImage] := createSignal false
 
-  function currentApiKey(): string | undefined
-    const key = apiKey().trim()
-    if !key
-      return undefined
-    return key
+  function currentApiKey(): string?
+    key := apiKey().trim()
+    return unless key
+    key
 
   function persistApiKey(key: string)
-      if rememberKey()
-        localStorage.setItem "openrouter_api_key", key
-      else
-        localStorage.removeItem "openrouter_api_key"
+    if rememberKey()
+      localStorage.setItem "openrouter_api_key", key
+    else
+      localStorage.removeItem "openrouter_api_key"
 
   async function runQuery(event: SubmitEvent)
     event.preventDefault()
 
-    const key = currentApiKey()
-    if !key
+    key := currentApiKey()
+    unless key?
       setError "Enter an OpenRouter API key first."
       setStatus "Missing API key."
       return
@@ -110,24 +112,24 @@ function App()
     try
       persistApiKey key
 
-      const adapter = createOpenRouterText(model().trim() as any, key, {
-        httpReferer: window.location.origin,
-        appTitle,
+      adapter := createOpenRouterText(model().trim() as any, key, {
+        httpReferer: window.location.origin
+        appTitle
       })
 
-      const stream = chat({
-        adapter,
+      stream := chat({
+        adapter
         messages: [
           {
-            role: "user",
-            content: prompt(),
-          },
-        ],
+            role: "user"
+            content: prompt()
+          }
+        ]
       })
 
-      let text = ""
-      for await const chunk of stream as AsyncIterable<any>
-        setRawEvents (events) => [...events, JSON.stringify(chunk, null, 2)]
+      text .= ""
+      for await chunk of stream as AsyncIterable<any>
+        setRawEvents .concat JSON.stringify chunk, null, 2
 
         switch chunk.type
           when "TEXT_MESSAGE_CONTENT"
@@ -135,14 +137,14 @@ function App()
             setResponse text
             setStatus "Streaming response..."
           when "RUN_ERROR"
-            const message = chunk.message ?? chunk.error ?? JSON.stringify(chunk)
+            message := chunk.message ?? chunk.error ?? JSON.stringify chunk
             setError String message
             setStatus "Provider returned an error."
           when "RUN_FINISHED"
             setUsage formatUsage chunk.usage
             setStatus text ? "Received a response." : "Finished without text."
 
-      if !text && !error()
+      unless text or error()
         setStatus "Finished without text."
     catch caught
       setError errorToText caught
@@ -153,8 +155,8 @@ function App()
   async function runImage(event: SubmitEvent)
     event.preventDefault()
 
-    const key = currentApiKey()
-    if !key
+    key := currentApiKey()
+    unless key?
       setImageError "Enter an OpenRouter API key first."
       setImageStatus "Missing API key."
       return
@@ -169,26 +171,25 @@ function App()
     try
       persistApiKey key
 
-      const adapter = createOpenRouterImage(imageModel().trim() as any, key, {
-        httpReferer: window.location.origin,
-        appTitle,
+      adapter := createOpenRouterImage(imageModel().trim() as any, key, {
+        httpReferer: window.location.origin
+        appTitle
       })
 
-      const result = await generateImage({
-        adapter,
-        prompt: imagePrompt(),
-        size: "1024x1024",
-        numberOfImages: 1,
-        modelOptions: {
-          image_size: "1K",
-        },
+      result := await generateImage({
+        adapter
+        prompt: imagePrompt()
+        size: "1024x1024"
+        numberOfImages: 1
+        modelOptions:
+          image_size: "1K"
       } as any)
 
-      setImageRaw JSON.stringify(result, null, 2)
+      setImageRaw JSON.stringify result, null, 2
       setImageUsage formatUsage result.usage
 
-      const image = result.images[0]
-      if !image
+      image := result.images[0]
+      unless image?
         throw new Error "Image generation completed without images."
 
       if image.url
@@ -205,25 +206,25 @@ function App()
     finally
       setIsGeneratingImage false
 
-  <main class="app-shell">
-    <section class="panel setup-panel">
-      <header class="hero-row">
-        <div class="brand-block">
+  <main .app-shell>
+    <section .panel .setup-panel>
+      <header .hero-row>
+        <div .brand-block>
           <h1>Client-side TanStack AI demo</h1>
 
-          <nav class="tabs" aria-label="Generation mode">
+          <nav .tabs aria-label="Generation mode">
             <button
               type="button"
-              class={`tab-button ${activeTab() == "text" ? "is-active" : ""}`}
-              aria-pressed={activeTab() == "text"}
+              class={`tab-button ${activeTab() is "text" ? "is-active" : ""}`}
+              aria-pressed={activeTab() is "text"}
               onClick={() => setActiveTab "text"}
             >
               Text
             </button>
             <button
               type="button"
-              class={`tab-button ${activeTab() == "image" ? "is-active" : ""}`}
-              aria-pressed={activeTab() == "image"}
+              class={`tab-button ${activeTab() is "image" ? "is-active" : ""}`}
+              aria-pressed={activeTab() is "image"}
               onClick={() => setActiveTab "image"}
             >
               Image
@@ -231,8 +232,8 @@ function App()
           </nav>
         </div>
 
-        <div class="key-panel">
-          <div class="key-panel-header">
+        <div .key-panel>
+          <div .key-panel-header>
             <span>OpenRouter API key</span>
             <a href="https://openrouter.ai/keys" rel="noreferrer" target="_blank">Key info</a>
           </div>
@@ -246,7 +247,7 @@ function App()
             onInput={(event) => setApiKey event.currentTarget.value}
           />
 
-          <label class="checkbox-row compact-checkbox">
+          <label .checkbox-row .compact-checkbox>
             <input
               type="checkbox"
               checked=rememberKey()
@@ -258,18 +259,18 @@ function App()
       </header>
     </section>
 
-    <section class="workspace">
-      <section class="panel control-panel">
-        {activeTab() == "text"
+    <section .workspace>
+      <section .panel .control-panel>
+        {(activeTab() is "text")
           ? <>
-            <header class="section-header">
+            <header .section-header>
               <div>
                 <h2>Text request</h2>
                 <p>Stream a chat response from OpenRouter through TanStack AI.</p>
               </div>
             </header>
 
-            <form onSubmit=runQuery class="query-form">
+            <form onSubmit=runQuery .query-form>
               <label>
                 <span>Model</span>
                 <input
@@ -294,14 +295,14 @@ function App()
             </form>
           </>
           : <>
-            <header class="section-header">
+            <header .section-header>
               <div>
                 <h2>Image request</h2>
                 <p>Generate an image from a prompt through OpenRouter.</p>
               </div>
             </header>
 
-            <form onSubmit=runImage class="query-form">
+            <form onSubmit=runImage .query-form>
               <label>
                 <span>Image model</span>
                 <input
@@ -328,60 +329,60 @@ function App()
         }
       </section>
 
-      <section class="panel output-panel">
-        {activeTab() == "text"
+      <section .panel .output-panel>
+        {(activeTab() is "text")
           ? <>
-            <div class="status-line">
+            <div .status-line>
               <span>Status</span>
               <strong>{status()}</strong>
             </div>
 
-            <div class="output-block">
+            <div .output-block>
               <h2>Response</h2>
-              <pre>{response() || "No response yet."}</pre>
+              <pre>{response() or "No response yet."}</pre>
             </div>
 
-            <div class="output-block usage-block">
+            <div .output-block .usage-block>
               <h2>Usage / Cost</h2>
-              <pre>{usage() || "No usage yet."}</pre>
+              <pre>{usage() or "No usage yet."}</pre>
             </div>
 
-            <div class="output-block error-block">
+            <div .output-block .error-block>
               <h2>Error</h2>
-              <pre>{error() || "No error."}</pre>
+              <pre>{error() or "No error."}</pre>
             </div>
 
-            <div class="output-block">
+            <div .output-block>
               <h2>Raw Events</h2>
-              <pre>{rawEvents().join("\n\n") || "No events yet."}</pre>
+              <pre>{rawEvents().join("\n\n") or "No events yet."}</pre>
             </div>
           </>
           : <>
-            <div class="status-line">
+            <div .status-line>
               <span>Status</span>
               <strong>{imageStatus()}</strong>
             </div>
 
-            <div class="image-preview">
+            <div .image-preview>
               {imageUrl()
                 ? <img src=imageUrl() alt="Generated test image" />
                 : <span>No image yet.</span>
               }
             </div>
 
-            <div class="output-block error-block">
+            <div .output-block .error-block>
               <h2>Image Error</h2>
-              <pre>{imageError() || "No error."}</pre>
+              <pre>{imageError() or "No error."}</pre>
             </div>
 
-            <div class="output-block usage-block">
+            <div .output-block .usage-block>
               <h2>Image Usage / Cost</h2>
-              <pre>{imageUsage() || "No image usage yet."}</pre>
+              <pre>{imageUsage() or "No image usage yet."}</pre>
             </div>
 
-            <div class="output-block">
+            <div .output-block>
               <h2>Raw Image Result</h2>
-              <pre>{imageRaw() || "No image result yet."}</pre>
+              <pre>{imageRaw() or "No image result yet."}</pre>
             </div>
           </>
         }
@@ -389,8 +390,8 @@ function App()
     </section>
   </main>
 
-const root = document.getElementById "root"
-if !root
+root := document.getElementById "root"
+unless root?
   throw new Error "Missing #root element"
 
 render App, root
