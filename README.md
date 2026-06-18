@@ -60,7 +60,8 @@ The demo starts with these editable model IDs:
 - Text: `moonshotai/kimi-k2.6`
 - Image: `google/gemini-2.5-flash-image`
 
-Any compatible OpenRouter model ID can be entered in the model fields.
+Any compatible OpenRouter model ID can be entered in the model fields. The text
+request also includes an editable OpenRouter reasoning effort selector.
 See the [OpenRouter models list](https://openrouter.ai/models) for available model IDs.
 
 ## Security Note

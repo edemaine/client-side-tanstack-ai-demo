@@ -5,16 +5,26 @@ import { render } from solid-js/web
 import { chat, generateImage } from @tanstack/ai
 import type { TokenUsage } from @tanstack/ai
 import { createOpenRouterImage, createOpenRouterText } from @tanstack/ai-openrouter
+import type { OpenRouterTextModelOptions } from @tanstack/ai-openrouter
 import ./styles.sass
 
 type OpenRouterTextModel = Parameters<typeof createOpenRouterText>[0]
 type OpenRouterImageModel = Parameters<typeof createOpenRouterImage>[0]
+type TextReasoningEffort = "default" | "xhigh" | "high" | "medium" | "low" | "minimal" | "none"
 
 defaultPrompt := "Reply in one short sentence: what makes client-side AI demos useful?"
 defaultModel := "moonshotai/kimi-k2.6"
 defaultImagePrompt := "A clean editorial illustration of a laptop running a colorful client-side AI demo interface."
 defaultImageModel := "google/gemini-2.5-flash-image"
 appTitle := "Client-side TanStack AI demo"
+
+function textModelOptions(reasoningEffort: TextReasoningEffort): Partial<OpenRouterTextModelOptions>
+  if reasoningEffort is "default"
+    {}
+  else
+    {
+      reasoning: { effort: reasoningEffort } as OpenRouterTextModelOptions["reasoning"]
+    }
 
 function errorToText(error: unknown): string
   if error instanceof Error
@@ -70,6 +80,7 @@ function App()
   [rememberKey, setRememberKey] := createSignal Boolean localStorage.getItem "openrouter_api_key"
   [activeTab, setActiveTab] := createSignal "text"
   [model, setModel] := createSignal defaultModel
+  [reasoningEffort, setReasoningEffort] := createSignal("default" as TextReasoningEffort)
   [prompt, setPrompt] := createSignal defaultPrompt
   [response, setResponse] := createSignal ""
   [error, setError] := createSignal ""
@@ -129,6 +140,7 @@ function App()
             content: prompt()
           }
         ]
+        modelOptions: textModelOptions reasoningEffort()
       })
 
       text .= ""
@@ -271,6 +283,20 @@ function App()
                   spellcheck=false
                   onInput={(event) => setModel event.currentTarget.value}
                 >
+
+              <label>
+                <span>Reasoning
+                <select
+                  value=reasoningEffort()
+                  onChange={(event) => setReasoningEffort event.currentTarget.value as TextReasoningEffort}
+                >
+                  <option value="default">Default
+                  <option value="none">None
+                  <option value="minimal">Minimal
+                  <option value="low">Low
+                  <option value="medium">Medium
+                  <option value="high">High
+                  <option value="xhigh">X-high
 
               <label>
                 <span>Prompt
