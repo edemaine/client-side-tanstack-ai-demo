@@ -1,7 +1,47 @@
 :root
-  color: #1d252c
-  background: #f6f7f9
+  --color-page: #f6f7f9
+  --color-text: #1d252c
+  --color-text-strong: #16212b
+  --color-muted: #5e6874
+  --color-label: #46525f
+  --color-panel: #ffffff
+  --color-panel-border: #d7dde4
+  --color-field: #ffffff
+  --color-field-border: #b8c2cc
+  --color-code: #f7fafb
+  --color-accent: #6f3fb7
+  --color-accent-text: #ffffff
+  --color-accent-soft: #f3eefb
+  --color-disabled: #839198
+  --color-disabled-text: #ffffff
+  --color-error: #fff8f6
+  --color-error-border: #edc2b8
+  --shadow-panel: 0 10px 24px rgba(28, 37, 44, 0.08)
+  color: var(--color-text)
+  background: var(--color-page)
+  color-scheme: light dark
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
+
+@media (prefers-color-scheme: dark)
+  :root
+    --color-page: #101419
+    --color-text: #e7edf4
+    --color-text-strong: #f4f7fb
+    --color-muted: #a4b0bf
+    --color-label: #c0cad7
+    --color-panel: #171d24
+    --color-panel-border: #303a46
+    --color-field: #0f151d
+    --color-field-border: #465467
+    --color-code: #0f151d
+    --color-accent: #c89bff
+    --color-accent-text: #140f1f
+    --color-accent-soft: #111821
+    --color-disabled: #4c5967
+    --color-disabled-text: #d5dbe4
+    --color-error: #2a1516
+    --color-error-border: #874245
+    --shadow-panel: 0 14px 32px rgba(0, 0, 0, 0.28)
 
 *
   box-sizing: border-box
@@ -22,11 +62,11 @@ textarea
   gap: 12px
 
 .panel
-  background: #ffffff
-  border: 1px solid #d7dde4
+  background: var(--color-panel)
+  border: 1px solid var(--color-panel-border)
   border-radius: 8px
   padding: 16px
-  box-shadow: 0 10px 24px rgba(28, 37, 44, 0.08)
+  box-shadow: var(--shadow-panel)
 
 .hero-row
   display: grid
@@ -41,7 +81,7 @@ textarea
 
   p
     margin: 4px 0 0
-    color: #5e6874
+    color: var(--color-muted)
 
 .brand-block
   min-width: 0
@@ -62,12 +102,12 @@ textarea
   gap: 12px
 
   span
-    color: #46525f
+    color: var(--color-label)
     font-size: 0.9rem
     font-weight: 700
 
   a
-    color: #6f3fb7
+    color: var(--color-accent)
     font-weight: 700
     text-decoration: none
 
@@ -76,9 +116,9 @@ textarea
   gap: 4px
   width: fit-content
   padding: 4px
-  border: 1px solid #cfd7df
+  border: 1px solid var(--color-field-border)
   border-radius: 8px
-  background: #f3eefb
+  background: var(--color-accent-soft)
   margin-top: 12px
 
 .tab-button
@@ -86,14 +126,14 @@ textarea
   border: 0
   border-radius: 6px
   padding: 8px 12px
-  color: #46525f
+  color: var(--color-label)
   background: transparent
   font-weight: 800
   cursor: pointer
 
   &.is-active
-    color: #ffffff
-    background: #6f3fb7
+    color: var(--color-accent-text)
+    background: var(--color-accent)
 
 .workspace
   display: grid
@@ -115,27 +155,27 @@ label
   gap: 6px
 
   > span
-    color: #46525f
+    color: var(--color-label)
     font-size: 0.9rem
     font-weight: 700
 
 .status-line span
-  color: #46525f
+  color: var(--color-label)
   font-size: 0.9rem
   font-weight: 700
 
 input,
 textarea
   width: 100%
-  border: 1px solid #b8c2cc
+  border: 1px solid var(--color-field-border)
   border-radius: 6px
   padding: 9px 11px
-  color: #16212b
-  background: #ffffff
+  color: var(--color-text-strong)
+  background: var(--color-field)
 
   &:focus
-    outline: 3px solid rgba(111, 63, 183, 0.2)
-    border-color: #6f3fb7
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 25%, transparent)
+    border-color: var(--color-accent)
 
 textarea
   resize: vertical
@@ -160,13 +200,14 @@ button
   border: 0
   border-radius: 6px
   padding: 9px 14px
-  color: #ffffff
-  background: #6f3fb7
+  color: var(--color-accent-text)
+  background: var(--color-accent)
   font-weight: 800
   cursor: pointer
 
   &:disabled
-    background: #839198
+    color: var(--color-disabled-text)
+    background: var(--color-disabled)
     cursor: wait
 
 .section-header
@@ -176,7 +217,7 @@ button
 
   p
     margin: 4px 0 0
-    color: #5e6874
+    color: var(--color-muted)
 
 .status-line
   display: flex
@@ -184,7 +225,7 @@ button
   justify-content: space-between
   gap: 16px
   padding-bottom: 10px
-  border-bottom: 1px solid #d7dde4
+  border-bottom: 1px solid var(--color-panel-border)
 
   strong
     text-align: right
@@ -200,25 +241,25 @@ pre
   margin: 0
   white-space: pre-wrap
   word-break: break-word
-  border: 1px solid #d7dde4
+  border: 1px solid var(--color-panel-border)
   border-radius: 6px
   padding: 10px
-  background: #f7fafb
-  color: #1d252c
+  background: var(--color-code)
+  color: var(--color-text)
 
 .error-block pre
-  background: #fff8f6
-  border-color: #edc2b8
+  background: var(--color-error)
+  border-color: var(--color-error-border)
 
 .image-preview
   min-height: 260px
   display: grid
   place-items: center
   overflow: hidden
-  border: 1px solid #d7dde4
+  border: 1px solid var(--color-panel-border)
   border-radius: 8px
-  background: #f3eefb
-  color: #5e6874
+  background: var(--color-accent-soft)
+  color: var(--color-muted)
 
   img
     display: block
