@@ -1,0 +1,354 @@
+"civet solid"
+
+import { createSignal } from "solid-js"
+import { render } from "solid-js/web"
+import { chat, generateImage } from "@tanstack/ai"
+import { createOpenRouterImage, createOpenRouterText } from "@tanstack/ai-openrouter"
+import "./styles.sass"
+
+const defaultPrompt = "Reply in one short sentence: what makes client-side AI demos useful?"
+const defaultModel = "moonshotai/kimi-k2.6"
+const defaultImagePrompt = "A clean editorial illustration of a laptop running a colorful client-side AI demo interface."
+const defaultImageModel = "google/gemini-2.5-flash-image"
+const appTitle = "Client-side TanStack AI demo"
+
+function errorToText(error: unknown): string
+  if error instanceof Error
+    return `${error.name}: ${error.message}${error.stack ? `\n\n${error.stack}` : ""}`
+  try
+    return JSON.stringify(error, null, 2)
+  catch
+    return String(error)
+
+function formatUsd(value: unknown): string | undefined
+  if typeof value == "number" && Number.isFinite(value)
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: value < 0.01 ? 6 : 2,
+      maximumFractionDigits: value < 0.01 ? 6 : 4,
+    }).format(value)
+  return undefined
+
+function formatUsage(usage: any): string
+  if !usage
+    return "No usage reported."
+
+  const lines: string[] = []
+  const cost = formatUsd usage.cost
+  if cost
+    lines.push `Cost: ${cost}`
+
+  if usage.costDetails
+    const detailLines = Object.entries(usage.costDetails)
+      .filter(([, value]) => typeof value == "number" && Number.isFinite(value))
+      .map(([key, value]) => `${key}: ${formatUsd(value)}`)
+    if detailLines.length
+      lines.push `Cost details: ${detailLines.join(", ")}`
+
+  if typeof usage.promptTokens == "number"
+    lines.push `Prompt tokens: ${usage.promptTokens}`
+  if typeof usage.completionTokens == "number"
+    lines.push `Completion tokens: ${usage.completionTokens}`
+  if typeof usage.totalTokens == "number"
+    lines.push `Total tokens: ${usage.totalTokens}`
+
+  if !cost && !usage.costDetails
+    lines.unshift "Cost not reported by this adapter response."
+
+  return lines.length ? lines.join("\n") : JSON.stringify(usage, null, 2)
+
+function App()
+  const [apiKey, setApiKey] = createSignal localStorage.getItem("openrouter_api_key") ?? ""
+  const [rememberKey, setRememberKey] = createSignal Boolean(localStorage.getItem("openrouter_api_key"))
+  const [model, setModel] = createSignal defaultModel
+  const [prompt, setPrompt] = createSignal defaultPrompt
+  const [response, setResponse] = createSignal ""
+  const [error, setError] = createSignal ""
+  const [rawEvents, setRawEvents] = createSignal [] as string[]
+  const [usage, setUsage] = createSignal ""
+  const [status, setStatus] = createSignal "Idle"
+  const [isRunning, setIsRunning] = createSignal false
+  const [imageModel, setImageModel] = createSignal defaultImageModel
+  const [imagePrompt, setImagePrompt] = createSignal defaultImagePrompt
+  const [imageStatus, setImageStatus] = createSignal "Idle"
+  const [imageUrl, setImageUrl] = createSignal ""
+  const [imageError, setImageError] = createSignal ""
+  const [imageRaw, setImageRaw] = createSignal ""
+  const [imageUsage, setImageUsage] = createSignal ""
+  const [isGeneratingImage, setIsGeneratingImage] = createSignal false
+
+  function currentApiKey(): string | undefined
+    const key = apiKey().trim()
+    if !key
+      return undefined
+    return key
+
+  function persistApiKey(key: string)
+      if rememberKey()
+        localStorage.setItem "openrouter_api_key", key
+      else
+        localStorage.removeItem "openrouter_api_key"
+
+  async function runQuery(event: SubmitEvent)
+    event.preventDefault()
+
+    const key = currentApiKey()
+    if !key
+      setError "Enter an OpenRouter API key first."
+      setStatus "Missing API key."
+      return
+
+    setIsRunning true
+    setStatus "Sending request from the browser..."
+    setResponse ""
+    setError ""
+    setRawEvents []
+    setUsage ""
+
+    try
+      persistApiKey key
+
+      const adapter = createOpenRouterText(model().trim() as any, key, {
+        httpReferer: window.location.origin,
+        appTitle,
+      })
+
+      const stream = chat({
+        adapter,
+        messages: [
+          {
+            role: "user",
+            content: prompt(),
+          },
+        ],
+      })
+
+      let text = ""
+      for await const chunk of stream as AsyncIterable<any>
+        setRawEvents (events) => [...events, JSON.stringify(chunk, null, 2)]
+
+        switch chunk.type
+          when "TEXT_MESSAGE_CONTENT"
+            text += chunk.delta ?? ""
+            setResponse text
+            setStatus "Streaming response..."
+          when "RUN_ERROR"
+            const message = chunk.message ?? chunk.error ?? JSON.stringify(chunk)
+            setError String message
+            setStatus "Provider returned an error."
+          when "RUN_FINISHED"
+            setUsage formatUsage chunk.usage
+            setStatus text ? "Received a response." : "Finished without text."
+
+      if !text && !error()
+        setStatus "Finished without text."
+    catch caught
+      setError errorToText caught
+      setStatus "Request failed."
+    finally
+      setIsRunning false
+
+  async function runImage(event: SubmitEvent)
+    event.preventDefault()
+
+    const key = currentApiKey()
+    if !key
+      setImageError "Enter an OpenRouter API key first."
+      setImageStatus "Missing API key."
+      return
+
+    setIsGeneratingImage true
+    setImageStatus "Generating image from the browser..."
+    setImageUrl ""
+    setImageError ""
+    setImageRaw ""
+    setImageUsage ""
+
+    try
+      persistApiKey key
+
+      const adapter = createOpenRouterImage(imageModel().trim() as any, key, {
+        httpReferer: window.location.origin,
+        appTitle,
+      })
+
+      const result = await generateImage({
+        adapter,
+        prompt: imagePrompt(),
+        size: "1024x1024",
+        numberOfImages: 1,
+        modelOptions: {
+          image_size: "1K",
+        },
+      } as any)
+
+      setImageRaw JSON.stringify(result, null, 2)
+      setImageUsage formatUsage result.usage
+
+      const image = result.images[0]
+      if !image
+        throw new Error "Image generation completed without images."
+
+      if image.url
+        setImageUrl image.url
+      else if image.b64Json
+        setImageUrl `data:image/png;base64,${image.b64Json}`
+      else
+        throw new Error "Image result had no URL or base64 payload."
+
+      setImageStatus "Generated an image."
+    catch caught
+      setImageError errorToText caught
+      setImageStatus "Image generation failed."
+    finally
+      setIsGeneratingImage false
+
+  <main class="app-shell">
+    <section class="panel">
+      <header class="topbar">
+        <div>
+          <h1>Client-side TanStack AI demo</h1>
+          <p>Client-only Solid + Civet request through OpenRouter.</p>
+        </div>
+        <a href="https://openrouter.ai/keys" rel="noreferrer" target="_blank">Keys</a>
+      </header>
+
+      <form onSubmit=runQuery class="query-form">
+        <label>
+          <span>OpenRouter API key</span>
+          <input
+            type="password"
+            value=apiKey()
+            autocomplete="off"
+            placeholder="sk-or-..."
+            onInput={(event) => setApiKey event.currentTarget.value}
+          />
+        </label>
+
+        <label class="checkbox-row">
+          <input
+            type="checkbox"
+            checked=rememberKey()
+            onChange={(event) => setRememberKey event.currentTarget.checked}
+          />
+          <span>Remember this key in localStorage on this browser</span>
+        </label>
+
+        <label>
+          <span>Model</span>
+          <input
+            value=model()
+            spellcheck=false
+            onInput={(event) => setModel event.currentTarget.value}
+          />
+        </label>
+
+        <label>
+          <span>Prompt</span>
+          <textarea
+            rows=5
+            value=prompt()
+            onInput={(event) => setPrompt event.currentTarget.value}
+          />
+        </label>
+
+        <button type="submit" disabled=isRunning()>
+          {isRunning() ? "Sending..." : "Send Query"}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="status-line">
+        <span>Status</span>
+        <strong>{status()}</strong>
+      </div>
+
+      <div class="output-block">
+        <h2>Response</h2>
+        <pre>{response() || "No response yet."}</pre>
+      </div>
+
+      <div class="output-block usage-block">
+        <h2>Usage / Cost</h2>
+        <pre>{usage() || "No usage yet."}</pre>
+      </div>
+
+      <div class="output-block error-block">
+        <h2>Error</h2>
+        <pre>{error() || "No error."}</pre>
+      </div>
+
+      <div class="output-block">
+        <h2>Raw Events</h2>
+        <pre>{rawEvents().join("\n\n") || "No events yet."}</pre>
+      </div>
+    </section>
+
+    <section class="panel image-panel">
+      <header class="section-header">
+        <div>
+          <h2>Image Probe</h2>
+          <p>Tests TanStack AI image generation through OpenRouter.</p>
+        </div>
+      </header>
+
+      <form onSubmit=runImage class="query-form">
+        <label>
+          <span>Image model</span>
+          <input
+            value=imageModel()
+            spellcheck=false
+            onInput={(event) => setImageModel event.currentTarget.value}
+          />
+        </label>
+
+        <label>
+          <span>Image prompt</span>
+          <textarea
+            rows=4
+            value=imagePrompt()
+            onInput={(event) => setImagePrompt event.currentTarget.value}
+          />
+        </label>
+
+        <button type="submit" disabled=isGeneratingImage()>
+          {isGeneratingImage() ? "Generating..." : "Generate Image"}
+        </button>
+      </form>
+
+      <div class="status-line">
+        <span>Status</span>
+        <strong>{imageStatus()}</strong>
+      </div>
+
+      <div class="image-preview">
+        {imageUrl()
+          ? <img src=imageUrl() alt="Generated test image" />
+          : <span>No image yet.</span>
+        }
+      </div>
+
+      <div class="output-block error-block">
+        <h2>Image Error</h2>
+        <pre>{imageError() || "No error."}</pre>
+      </div>
+
+      <div class="output-block usage-block">
+        <h2>Image Usage / Cost</h2>
+        <pre>{imageUsage() || "No image usage yet."}</pre>
+      </div>
+
+      <div class="output-block">
+        <h2>Raw Image Result</h2>
+        <pre>{imageRaw() || "No image result yet."}</pre>
+      </div>
+    </section>
+  </main>
+
+const root = document.getElementById "root"
+if !root
+  throw new Error "Missing #root element"
+
+render App, root
