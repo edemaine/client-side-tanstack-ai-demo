@@ -3,8 +3,12 @@
 import { createSignal } from solid-js
 import { render } from solid-js/web
 import { chat, generateImage } from @tanstack/ai
+import type { TokenUsage } from @tanstack/ai
 import { createOpenRouterImage, createOpenRouterText } from @tanstack/ai-openrouter
 import ./styles.sass
+
+type OpenRouterTextModel = Parameters<typeof createOpenRouterText>[0]
+type OpenRouterImageModel = Parameters<typeof createOpenRouterImage>[0]
 
 defaultPrompt := "Reply in one short sentence: what makes client-side AI demos useful?"
 defaultModel := "moonshotai/kimi-k2.6"
@@ -31,7 +35,7 @@ function formatUsd(value: unknown): string?
     maximumFractionDigits: value < 0.01 ? 6 : 4
   .format value
 
-function formatUsage(usage: any): string
+function formatUsage(usage: TokenUsage?): string
   return "No usage reported." unless usage?
 
   lines := [] as string[]
@@ -112,7 +116,7 @@ function App()
     try
       persistApiKey key
 
-      adapter := createOpenRouterText(model().trim() as any, key, {
+      adapter := createOpenRouterText(model().trim() as OpenRouterTextModel, key, {
         httpReferer: window.location.origin
         appTitle
       })
@@ -128,7 +132,7 @@ function App()
       })
 
       text .= ""
-      for await chunk of stream as AsyncIterable<any>
+      for await chunk of stream
         setRawEvents .concat JSON.stringify chunk, null, 2
 
         switch chunk.type
@@ -171,7 +175,7 @@ function App()
     try
       persistApiKey key
 
-      adapter := createOpenRouterImage(imageModel().trim() as any, key, {
+      adapter := createOpenRouterImage(imageModel().trim() as OpenRouterImageModel, key, {
         httpReferer: window.location.origin
         appTitle
       })
@@ -183,7 +187,7 @@ function App()
         numberOfImages: 1
         modelOptions:
           image_size: "1K"
-      } as any)
+      })
 
       setImageRaw JSON.stringify result, null, 2
       setImageUsage formatUsage result.usage
