@@ -1,6 +1,6 @@
 "civet solid"
 
-import { createSignal } from solid-js
+import { createSignal, Match, Switch } from solid-js
 import { render } from solid-js/web
 import { chat, generateImage } from @tanstack/ai
 import type { TokenUsage } from @tanstack/ai
@@ -214,7 +214,7 @@ function App()
     <section .panel .setup-panel>
       <header .hero-row>
         <div .brand-block>
-          <h1>Client-side TanStack AI demo</h1>
+          <h1>Client-side TanStack AI demo
 
           <nav .tabs aria-label="Generation mode">
             <button
@@ -224,7 +224,6 @@ function App()
               onClick={() => setActiveTab "text"}
             >
               Text
-            </button>
             <button
               type="button"
               class={`tab-button ${activeTab() is "image" ? "is-active" : ""}`}
@@ -232,15 +231,11 @@ function App()
               onClick={() => setActiveTab "image"}
             >
               Image
-            </button>
-          </nav>
-        </div>
 
         <div .key-panel>
           <div .key-panel-header>
-            <span>OpenRouter API key</span>
-            <a href="https://openrouter.ai/keys" rel="noreferrer" target="_blank">Key info</a>
-          </div>
+            <span>OpenRouter API key
+            <a href="https://openrouter.ai/keys" rel="noreferrer" target="_blank">Key info
 
           <input
             type="password"
@@ -249,150 +244,114 @@ function App()
             placeholder="sk-or-..."
             aria-label="OpenRouter API key"
             onInput={(event) => setApiKey event.currentTarget.value}
-          />
+          >
 
           <label .checkbox-row .compact-checkbox>
             <input
               type="checkbox"
               checked=rememberKey()
               onChange={(event) => setRememberKey event.currentTarget.checked}
-            />
-            <span>Remember key in localStorage</span>
-          </label>
-        </div>
-      </header>
-    </section>
+            >
+            <span>Remember key in localStorage
 
     <section .workspace>
       <section .panel .control-panel>
-        {(activeTab() is "text")
-          ? <>
+        <Switch>
+          <Match when={activeTab() is "text"}>
             <header .section-header>
               <div>
-                <h2>Text request</h2>
-                <p>Stream a chat response from OpenRouter through TanStack AI.</p>
-              </div>
-            </header>
+                <h2>Text request
+                <p>Stream a chat response from OpenRouter through TanStack AI.
 
             <form onSubmit=runQuery .query-form>
               <label>
-                <span>Model</span>
+                <span>Model
                 <input
                   value=model()
                   spellcheck=false
                   onInput={(event) => setModel event.currentTarget.value}
-                />
-              </label>
+                >
 
               <label>
-                <span>Prompt</span>
+                <span>Prompt
                 <textarea
                   rows=6
                   value=prompt()
                   onInput={(event) => setPrompt event.currentTarget.value}
-                />
-              </label>
+                >
 
               <button type="submit" disabled=isRunning()>
                 {isRunning() ? "Sending..." : "Send Query"}
-              </button>
-            </form>
-          </>
-          : <>
+          <Match when={activeTab() is "image"}>
             <header .section-header>
               <div>
-                <h2>Image request</h2>
-                <p>Generate an image from a prompt through OpenRouter.</p>
-              </div>
-            </header>
+                <h2>Image request
+                <p>Generate an image from a prompt through OpenRouter.
 
             <form onSubmit=runImage .query-form>
               <label>
-                <span>Image model</span>
+                <span>Image model
                 <input
                   value=imageModel()
                   spellcheck=false
                   onInput={(event) => setImageModel event.currentTarget.value}
-                />
-              </label>
+                >
 
               <label>
-                <span>Image prompt</span>
+                <span>Image prompt
                 <textarea
                   rows=6
                   value=imagePrompt()
                   onInput={(event) => setImagePrompt event.currentTarget.value}
-                />
-              </label>
+                >
 
               <button type="submit" disabled=isGeneratingImage()>
                 {isGeneratingImage() ? "Generating..." : "Generate Image"}
-              </button>
-            </form>
-          </>
-        }
-      </section>
 
       <section .panel .output-panel>
-        {(activeTab() is "text")
-          ? <>
+        <Switch>
+          <Match when={activeTab() is "text"}>
             <div .status-line>
-              <span>Status</span>
-              <strong>{status()}</strong>
-            </div>
+              <span>Status
+              <strong>{status()}
 
             <div .output-block>
-              <h2>Response</h2>
+              <h2>Response
               <pre>{response() or "No response yet."}</pre>
-            </div>
 
             <div .output-block .usage-block>
-              <h2>Usage / Cost</h2>
+              <h2>Usage / Cost
               <pre>{usage() or "No usage yet."}</pre>
-            </div>
 
             <div .output-block .error-block>
-              <h2>Error</h2>
+              <h2>Error
               <pre>{error() or "No error."}</pre>
-            </div>
 
             <div .output-block>
-              <h2>Raw Events</h2>
+              <h2>Raw Events
               <pre>{rawEvents().join("\n\n") or "No events yet."}</pre>
-            </div>
-          </>
-          : <>
+          <Match when={activeTab() is "image"}>
             <div .status-line>
-              <span>Status</span>
-              <strong>{imageStatus()}</strong>
-            </div>
+              <span>Status
+              <strong>{imageStatus()}
 
             <div .image-preview>
               {imageUrl()
-                ? <img src=imageUrl() alt="Generated test image" />
-                : <span>No image yet.</span>
+                ? <img src=imageUrl() alt="Generated test image">
+                : <span>No image yet.
               }
-            </div>
 
             <div .output-block .error-block>
-              <h2>Image Error</h2>
+              <h2>Image Error
               <pre>{imageError() or "No error."}</pre>
-            </div>
 
             <div .output-block .usage-block>
-              <h2>Image Usage / Cost</h2>
+              <h2>Image Usage / Cost
               <pre>{imageUsage() or "No image usage yet."}</pre>
-            </div>
 
             <div .output-block>
-              <h2>Raw Image Result</h2>
+              <h2>Raw Image Result
               <pre>{imageRaw() or "No image result yet."}</pre>
-            </div>
-          </>
-        }
-      </section>
-    </section>
-  </main>
 
 root := document.getElementById "root"
 unless root?
