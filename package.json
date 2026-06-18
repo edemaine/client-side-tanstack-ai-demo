@@ -6,6 +6,7 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "test": "civet --typecheck",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1"
   },
