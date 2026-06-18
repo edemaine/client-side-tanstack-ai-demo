@@ -61,6 +61,7 @@ function formatUsage(usage: any): string
 function App()
   const [apiKey, setApiKey] = createSignal localStorage.getItem("openrouter_api_key") ?? ""
   const [rememberKey, setRememberKey] = createSignal Boolean(localStorage.getItem("openrouter_api_key"))
+  const [activeTab, setActiveTab] = createSignal "text"
   const [model, setModel] = createSignal defaultModel
   const [prompt, setPrompt] = createSignal defaultPrompt
   const [response, setResponse] = createSignal ""
@@ -205,7 +206,7 @@ function App()
       setIsGeneratingImage false
 
   <main class="app-shell">
-    <section class="panel">
+    <section class="panel setup-panel">
       <header class="topbar">
         <div>
           <h1>Client-side TanStack AI demo</h1>
@@ -214,7 +215,7 @@ function App()
         <a href="https://openrouter.ai/keys" rel="noreferrer" target="_blank">Keys</a>
       </header>
 
-      <form onSubmit=runQuery class="query-form">
+      <div class="key-grid">
         <label>
           <span>OpenRouter API key</span>
           <input
@@ -234,116 +235,156 @@ function App()
           />
           <span>Remember this key in localStorage on this browser</span>
         </label>
-
-        <label>
-          <span>Model</span>
-          <input
-            value=model()
-            spellcheck=false
-            onInput={(event) => setModel event.currentTarget.value}
-          />
-        </label>
-
-        <label>
-          <span>Prompt</span>
-          <textarea
-            rows=5
-            value=prompt()
-            onInput={(event) => setPrompt event.currentTarget.value}
-          />
-        </label>
-
-        <button type="submit" disabled=isRunning()>
-          {isRunning() ? "Sending..." : "Send Query"}
-        </button>
-      </form>
-    </section>
-
-    <section class="panel results-panel">
-      <div class="status-line">
-        <span>Status</span>
-        <strong>{status()}</strong>
-      </div>
-
-      <div class="output-block">
-        <h2>Response</h2>
-        <pre>{response() || "No response yet."}</pre>
-      </div>
-
-      <div class="output-block usage-block">
-        <h2>Usage / Cost</h2>
-        <pre>{usage() || "No usage yet."}</pre>
-      </div>
-
-      <div class="output-block error-block">
-        <h2>Error</h2>
-        <pre>{error() || "No error."}</pre>
-      </div>
-
-      <div class="output-block">
-        <h2>Raw Events</h2>
-        <pre>{rawEvents().join("\n\n") || "No events yet."}</pre>
       </div>
     </section>
 
-    <section class="panel image-panel">
-      <header class="section-header">
-        <div>
-          <h2>Image Probe</h2>
-          <p>Tests TanStack AI image generation through OpenRouter.</p>
-        </div>
-      </header>
+    <nav class="tabs" aria-label="Generation mode">
+      <button
+        type="button"
+        class={`tab-button ${activeTab() == "text" ? "is-active" : ""}`}
+        aria-pressed={activeTab() == "text"}
+        onClick={() => setActiveTab "text"}
+      >
+        Text
+      </button>
+      <button
+        type="button"
+        class={`tab-button ${activeTab() == "image" ? "is-active" : ""}`}
+        aria-pressed={activeTab() == "image"}
+        onClick={() => setActiveTab "image"}
+      >
+        Image
+      </button>
+    </nav>
 
-      <form onSubmit=runImage class="query-form">
-        <label>
-          <span>Image model</span>
-          <input
-            value=imageModel()
-            spellcheck=false
-            onInput={(event) => setImageModel event.currentTarget.value}
-          />
-        </label>
+    <section class="workspace">
+      <section class="panel control-panel">
+        {activeTab() == "text"
+          ? <>
+            <header class="section-header">
+              <div>
+                <h2>Text request</h2>
+                <p>Stream a chat completion from OpenRouter through TanStack AI.</p>
+              </div>
+            </header>
 
-        <label>
-          <span>Image prompt</span>
-          <textarea
-            rows=4
-            value=imagePrompt()
-            onInput={(event) => setImagePrompt event.currentTarget.value}
-          />
-        </label>
+            <form onSubmit=runQuery class="query-form">
+              <label>
+                <span>Model</span>
+                <input
+                  value=model()
+                  spellcheck=false
+                  onInput={(event) => setModel event.currentTarget.value}
+                />
+              </label>
 
-        <button type="submit" disabled=isGeneratingImage()>
-          {isGeneratingImage() ? "Generating..." : "Generate Image"}
-        </button>
-      </form>
+              <label>
+                <span>Prompt</span>
+                <textarea
+                  rows=8
+                  value=prompt()
+                  onInput={(event) => setPrompt event.currentTarget.value}
+                />
+              </label>
 
-      <div class="status-line">
-        <span>Status</span>
-        <strong>{imageStatus()}</strong>
-      </div>
+              <button type="submit" disabled=isRunning()>
+                {isRunning() ? "Sending..." : "Send Query"}
+              </button>
+            </form>
+          </>
+          : <>
+            <header class="section-header">
+              <div>
+                <h2>Image request</h2>
+                <p>Generate an image from a prompt through OpenRouter.</p>
+              </div>
+            </header>
 
-      <div class="image-preview">
-        {imageUrl()
-          ? <img src=imageUrl() alt="Generated test image" />
-          : <span>No image yet.</span>
+            <form onSubmit=runImage class="query-form">
+              <label>
+                <span>Image model</span>
+                <input
+                  value=imageModel()
+                  spellcheck=false
+                  onInput={(event) => setImageModel event.currentTarget.value}
+                />
+              </label>
+
+              <label>
+                <span>Image prompt</span>
+                <textarea
+                  rows=8
+                  value=imagePrompt()
+                  onInput={(event) => setImagePrompt event.currentTarget.value}
+                />
+              </label>
+
+              <button type="submit" disabled=isGeneratingImage()>
+                {isGeneratingImage() ? "Generating..." : "Generate Image"}
+              </button>
+            </form>
+          </>
         }
-      </div>
+      </section>
 
-      <div class="output-block error-block">
-        <h2>Image Error</h2>
-        <pre>{imageError() || "No error."}</pre>
-      </div>
+      <section class="panel output-panel">
+        {activeTab() == "text"
+          ? <>
+            <div class="status-line">
+              <span>Status</span>
+              <strong>{status()}</strong>
+            </div>
 
-      <div class="output-block usage-block">
-        <h2>Image Usage / Cost</h2>
-        <pre>{imageUsage() || "No image usage yet."}</pre>
-      </div>
+            <div class="output-block">
+              <h2>Response</h2>
+              <pre>{response() || "No response yet."}</pre>
+            </div>
 
-      <div class="output-block">
-        <h2>Raw Image Result</h2>
-        <pre>{imageRaw() || "No image result yet."}</pre>
-      </div>
+            <div class="output-block usage-block">
+              <h2>Usage / Cost</h2>
+              <pre>{usage() || "No usage yet."}</pre>
+            </div>
+
+            <div class="output-block error-block">
+              <h2>Error</h2>
+              <pre>{error() || "No error."}</pre>
+            </div>
+
+            <div class="output-block">
+              <h2>Raw Events</h2>
+              <pre>{rawEvents().join("\n\n") || "No events yet."}</pre>
+            </div>
+          </>
+          : <>
+            <div class="status-line">
+              <span>Status</span>
+              <strong>{imageStatus()}</strong>
+            </div>
+
+            <div class="image-preview">
+              {imageUrl()
+                ? <img src=imageUrl() alt="Generated test image" />
+                : <span>No image yet.</span>
+              }
+            </div>
+
+            <div class="output-block error-block">
+              <h2>Image Error</h2>
+              <pre>{imageError() || "No error."}</pre>
+            </div>
+
+            <div class="output-block usage-block">
+              <h2>Image Usage / Cost</h2>
+              <pre>{imageUsage() || "No image usage yet."}</pre>
+            </div>
+
+            <div class="output-block">
+              <h2>Raw Image Result</h2>
+              <pre>{imageRaw() || "No image result yet."}</pre>
+            </div>
+          </>
+        }
+      </section>
     </section>
   </main>
 
